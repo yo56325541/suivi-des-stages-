@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><title>Enseignant</title></head>
+<body>
+<dialog class="popup" id="popup-fiche" aria-labelledby="popup-fiche-titre" th:fragment="popup" th:object="${form}"
+        th:attr="data-ouvrir=${identifiant != null or #fields.hasErrors('*')},data-retour=${identifiant != null ? '/admin/enseignants' : null}">
+    <div class="popup-tete"><h2 id="popup-fiche-titre" th:text="${identifiant == null ? 'Nouvel enseignant' : 'Modifier l’enseignant'}">Enseignant</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="${identifiant == null} ? @{/admin/enseignants} : @{/admin/enseignants/{id}(id=${identifiant})}" th:object="${form}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <div class="form-row">
+            <div><label>Matricule<input th:field="*{matricule}"></label><small th:errors="*{matricule}"></small></div>
+            <div><label>Grade<input th:field="*{grade}" placeholder="Maître assistant"></label><small th:errors="*{grade}"></small></div>
+        </div>
+        <div class="form-row">
+            <div><label>Nom<input th:field="*{nom}"></label><small th:errors="*{nom}"></small></div>
+            <div><label>Prénom<input th:field="*{prenom}"></label><small th:errors="*{prenom}"></small></div>
+        </div>
+        <div class="form-row">
+            <div><label>E-mail<input type="email" th:field="*{email}"></label><small th:errors="*{email}"></small></div>
+            <div><label>Téléphone<input th:field="*{telephone}"></label><small th:errors="*{telephone}"></small></div>
+        </div>
+        <label>Spécialité<input th:field="*{specialite}"></label><small th:errors="*{specialite}"></small>
+        <label><span th:text="${identifiant == null ? 'Mot de passe (optionnel)' : 'Nouveau mot de passe (laisser vide pour conserver)'}">Mot de passe</span><input type="password" autocomplete="new-password" th:field="*{motDePasse}"></label><small th:errors="*{motDePasse}"></small>
+        <p class="note" th:if="${identifiant == null}">Sans mot de passe, le compte est créé avec <strong>ens123</strong>. L'identifiant est le matricule.</p>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>

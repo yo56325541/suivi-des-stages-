@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Erreur</title></head>
+<body>
+<h1 layout:fragment="titre">Une règle n'a pas été respectée</h1>
+<section layout:fragment="contenu">
+    <div class="card">
+        <p th:text="${message}">Message</p>
+        <p><a th:href="@{/}">Revenir à l'accueil</a></p>
+    </div>
+</section>
+</body>
+</html>

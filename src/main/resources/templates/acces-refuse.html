@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Accès refusé</title></head>
+<body>
+<h1 layout:fragment="titre">Accès refusé</h1>
+<section layout:fragment="contenu">
+    <div class="card">
+        <p th:text="${message}">Vous n'avez pas le droit d'accéder à cette page.</p>
+        <p><a th:href="@{/}">Revenir à mon espace</a></p>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Entreprises</title></head>
+<body>
+<h1 layout:fragment="titre">Entreprises d'accueil</h1>
+<div layout:fragment="actions"><button type="button" data-popup="popup-fiche"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle entreprise</button></div>
+<section layout:fragment="contenu">
+        <article class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Entreprise</th><th>Secteur</th><th>Tuteur</th><th class="nb">Stages</th><th class="fin">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="entreprise : ${entreprises}">
+                        <td>
+                            <div class="pn">
+                                <span class="av carre" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(entreprise.nom,0,1))}">E</span>
+                                <div><span th:text="${entreprise.nom}">Nom</span><small th:text="${entreprise.ville + ' · ' + entreprise.adresse}">Ville</small></div>
+                            </div>
+                        </td>
+                        <td th:text="${entreprise.secteur}">Secteur</td>
+                        <td th:text="${entreprise.nomTuteur}">Tuteur</td>
+                        <td class="nb"><span class="compte" th:classappend="${#lists.isEmpty(entreprise.stages)} ? 'zero'" th:text="${#lists.size(entreprise.stages)}">0</span></td>
+                        <td class="actions">
+                            <a class="btn btn-ghost btn-icone" title="Modifier" th:attr="aria-label=|Modifier ${entreprise.nom}|" th:href="@{/admin/entreprises/{id}(id=${entreprise.id})}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"></path></svg></a>
+                            <form class="inline" th:action="@{/admin/entreprises/{id}/supprimer(id=${entreprise.id})}" method="post"
+                                  data-confirmer="Supprimer cette entreprise ?">
+                                <button class="btn-clay btn-icone" type="submit" title="Supprimer" th:attr="aria-label=|Supprimer ${entreprise.nom}|"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"></path></svg></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </article>
+    <th:block th:replace="~{admin/entreprise-form :: popup}"></th:block>
+</section>
+</body>
+</html>

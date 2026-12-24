@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Statistiques</title></head>
+<body>
+<h1 layout:fragment="titre">Statistiques</h1>
+<p class="sub" layout:fragment="sousTitre">Stages, encadrement et suivi en chiffres</p>
+<section layout:fragment="contenu" class="stack" style="gap:14px">
+    <div class="stats" style="gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <article class="card stat"><strong th:text="${stats.stages}">0</strong><span>Stages</span></article>
+        <article class="card stat"><strong th:text="${stats.stagesSansEncadrant}">0</strong><span>Sans encadrant</span></article>
+        <article class="card stat"><strong th:text="${stats.reunions}">0</strong><span>Réunions</span></article>
+        <article class="card stat"><strong th:text="${stats.livrables}">0</strong><span>Livrables déposés</span></article>
+        <article class="card stat"><strong th:text="${stats.observations}">0</strong><span>Observations</span></article>
+    </div>
+    <div class="dash">
+        <article class="cd d-rec">
+            <div class="ch"><h2>Évolution sur 12 mois</h2>
+                <div class="leg"><span><i class="s1"></i>Stages démarrés</span><span><i class="s2"></i>Étapes validées</span></div>
+            </div>
+            <div class="trace" id="evolution"></div>
+            <details class="table">
+                <summary>Voir les données</summary>
+                <table class="donnees" id="donnees-evolution">
+                    <thead><tr><th>Mois</th><th>Stages démarrés</th><th>Étapes validées</th></tr></thead>
+                    <tbody>
+                    <tr th:each="mois : ${evolution}">
+                        <td th:text="${mois.libelle}">déc.</td><td th:text="${mois.stagesDemarres}">0</td><td th:text="${mois.etapesValidees}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </article>
+        <article class="cd d-pro">
+            <div class="ch"><h2>Étudiants par filière</h2></div>
+            <div id="filieres" th:unless="${#lists.isEmpty(filieres)}"></div>
+            <ul class="parts" id="donnees-filieres">
+                <li th:each="part, etat : ${filieres}" th:attr="data-nombre=${part.nombre},data-nom=${part.filiere}">
+                    <span><i th:class="${part.filiere == 'Autres' ? 's5' : 's' + etat.count}"></i><th:block th:text="${part.filiere}">Filière</th:block></span>
+                    <b th:text="|${part.nombre} (${part.pourcentage}%)|">0</b>
+                </li>
+            </ul>
+            <p class="empty" th:if="${#lists.isEmpty(filieres)}">Aucun étudiant inscrit.</p>
+        </article>
+        <article class="cd d-evo" th:each="groupe : ${groupes}">
+            <div class="ch"><h2 th:text="${groupe.titre}">Titre</h2></div>
+            <ul class="barres">
+                <li th:each="barre : ${groupe.barres}">
+                    <span th:text="${barre.libelle}">Libellé</span>
+                    <div class="pb" aria-hidden="true"><i th:style="'width:' + ${barre.largeur} + '%'"></i></div>
+                    <b th:text="${barre.valeur}">0</b>
+                </li>
+            </ul>
+            <p class="empty" th:if="${#lists.isEmpty(groupe.barres)}">Aucune donnée.</p>
+        </article>
+    </div>
+    <script th:src="@{/js/tableau-bord.js(v=2)}"></script>
+</section>
+</body>
+</html>

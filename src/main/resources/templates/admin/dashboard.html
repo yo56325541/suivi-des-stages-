@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Tableau de bord</title></head>
+<body>
+<h1 layout:fragment="titre">Tableau de bord <span aria-hidden="true">👋</span></h1>
+<p class="sub" layout:fragment="sousTitre">Vue d’ensemble de la gestion des stages</p>
+<section layout:fragment="contenu" class="stack" style="gap:14px">
+    <div class="g4 g5">
+        <article class="cd kp a">
+            <span class="ib c1"><svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"></path></svg></span>
+            <div><div class="k" th:text="${stats.etudiants}">0</div><div class="l">Étudiants</div></div>
+            <span class="chip" th:if="${stats.etudiants > stats.stages}" th:text="|${stats.etudiants - stats.stages} sans stage|">1 sans stage</span>
+        </article>
+        <article class="cd kp v5 a" style="--d:.03s">
+            <span class="ib c5"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M3 20a6 6 0 0 1 12 0"></path><path d="M14 4h7v9h-5"></path></svg></span>
+            <div><div class="k" th:text="${stats.enseignants}">0</div><div class="l">Enseignants</div></div>
+        </article>
+        <article class="cd kp v2 a" style="--d:.05s">
+            <span class="ib c2"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"></path></svg></span>
+            <div><div class="k" th:text="${stats.stagesEnCours}">0</div><div class="l">Stages actifs</div></div>
+            <span class="chip" th:text="|${stats.stages} au total|">2 au total</span>
+        </article>
+        <article class="cd kp v3 a" style="--d:.1s">
+            <span class="ib c3"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"></path></svg></span>
+            <div><div class="k" th:text="${stats.entreprises}">0</div><div class="l">Entreprises</div></div>
+        </article>
+        <article class="cd kp v4 a" style="--d:.15s">
+            <span class="ib c4"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l3 3 5-6"></path></svg></span>
+            <div><div class="k" th:text="${stats.stagesValides}">0</div><div class="l">Stages validés</div></div>
+        </article>
+    </div>
+
+    <div class="dash">
+        <article class="cd d-evo">
+            <div class="ch">
+                <h2><svg class="i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9"></path></svg>Évolution des stages</h2>
+                <nav class="periode" aria-label="Période du graphique">
+                    <a th:href="@{/admin(mois=6)}" th:classappend="${periode == 6} ? 'on'" th:attr="aria-current=${periode == 6 ? 'true' : null}">6 mois</a>
+                    <a th:href="@{/admin(mois=12)}" th:classappend="${periode == 12} ? 'on'" th:attr="aria-current=${periode == 12 ? 'true' : null}">12 mois</a>
+                </nav>
+            </div>
+            <div class="leg"><span><i class="s1"></i>Stages démarrés</span><span><i class="s2"></i>Étapes validées</span></div>
+            <div class="trace" id="evolution"></div>
+            <details class="table">
+                <summary>Voir les données</summary>
+                <table class="donnees" id="donnees-evolution">
+                    <thead><tr><th>Mois</th><th>Stages démarrés</th><th>Étapes validées</th></tr></thead>
+                    <tbody>
+                    <tr th:each="mois : ${evolution}">
+                        <td th:text="${mois.libelle}">déc.</td>
+                        <td th:text="${mois.stagesDemarres}">0</td>
+                        <td th:text="${mois.etapesValidees}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </article>
+
+        <article class="cd d-fil">
+            <div class="ch"><h2><svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z"></path><path d="M16 3.5A9 9 0 0 1 20.5 8H16z"></path></svg>Répartition par filière</h2></div>
+            <div id="filieres" th:unless="${#lists.isEmpty(filieres)}"></div>
+            <ul class="parts" id="donnees-filieres">
+                <li th:each="part, etat : ${filieres}" th:attr="data-nombre=${part.nombre},data-nom=${part.filiere}">
+                    <span><i th:class="${part.filiere == 'Autres' ? 's5' : 's' + etat.count}"></i><th:block th:text="${part.filiere}">Filière</th:block></span>
+                    <b th:text="|${part.pourcentage}%|">0%</b>
+                </li>
+            </ul>
+            <p class="empty" th:if="${#lists.isEmpty(filieres)}">Aucun étudiant inscrit.</p>
+        </article>
+
+        <article class="cd d-act">
+            <div class="ch"><h2><svg class="i" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg>Activité récente</h2></div>
+            <ul class="fil">
+                <li th:each="activite : ${activites}" th:class="${activite.type}">
+                    <a th:href="@{${activite.url}}" th:text="${activite.titre}">Titre</a>
+                    <small><span th:text="${activite.detail}">par</span><time th:text="${activite.quand}">Hier</time></small>
+                </li>
+            </ul>
+            <p class="empty" th:if="${#lists.isEmpty(activites)}">Aucune activité pour le moment.</p>
+        </article>
+
+        <article class="cd d-tab" id="tableaux" aria-label="Stages, étudiants, enseignants et entreprises">
+            <p class="note">Chargement…</p>
+        </article>
+
+        <article class="cd d-pro large" th:with="moyenne=${#numbers.formatDecimal(stats.progressionMoyenne, 1, 0)}">
+            <div class="ch"><h2><svg class="i" viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 20h8"></path></svg>Progression moyenne</h2></div>
+            <div class="prog">
+                <div class="jauge" role="img" th:aria-label="|${moyenne} % de progression moyenne|">
+                    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"></circle><circle class="val" cx="60" cy="60" r="52" pathLength="100" th:if="${stats.progressionMoyenne > 0}" th:attr="stroke-dasharray=|${moyenne} 100|"></circle></svg>
+                    <b th:text="|${moyenne}%|">0%</b>
+                </div>
+                <ul class="etats">
+                    <li th:each="entree : ${stats.parStatut}"><span th:text="${entree.key}">Statut</span><b th:text="${entree.value}">0</b></li>
+                </ul>
+            </div>
+            <p class="conseil" th:if="${stats.stagesSansEncadrant > 0}"><strong th:text="${stats.stagesSansEncadrant}">1</strong> stage(s) sans encadrant. <a th:href="@{/admin/stages}">Affecter</a></p>
+            <p class="conseil" th:unless="${stats.stagesSansEncadrant > 0}">Tous les stages ont un encadrant.</p>
+        </article>
+    </div>
+    <script th:src="@{/js/tableau-bord.js(v=2)}"></script>
+    <script th:src="@{/js/tableaux.js(v=2)}" defer></script>
+</section>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Profil</title></head>
+<body>
+<h1 layout:fragment="titre">Mon profil</h1>
+<p class="sub" layout:fragment="sousTitre">Vos informations et votre mot de passe</p>
+<div layout:fragment="actions"><button type="button" data-popup="popup-mdp"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"></path></svg>Changer le mot de passe</button></div>
+<section layout:fragment="contenu">
+        <article class="card">
+            <div class="pn profil-tete" th:with="barre=${@barre.charger()}">
+                <img class="av" id="apercu" th:if="${barre.photo != null}" th:src="@{${barre.photo}}" alt="Votre photo de profil">
+                <span class="av" th:if="${barre.photo == null}" aria-hidden="true" th:text="${barre.initiales}">AB</span>
+                <div>
+                    <span th:text="${utilisateur.nomComplet}">Nom</span><small th:text="${utilisateur.role.libelle}">Rôle</small>
+                    <div class="photo-actions">
+                        <form id="form-photo" th:action="@{/profil/photo}" method="post" enctype="multipart/form-data">
+                            <label class="btn btn-ghost btn-small">
+                                <span th:text="${barre.photo == null ? 'Ajouter une photo' : 'Changer la photo'}">Ajouter une photo</span>
+                                <input class="invisible" type="file" name="photo" accept="image/*" required>
+                            </label>
+                            <noscript><button class="btn-small" type="submit">Envoyer</button></noscript>
+                        </form>
+                        <form th:if="${barre.photo != null}" th:action="@{/profil/photo/supprimer}" method="post" data-confirmer="Retirer votre photo ?" data-oui="Retirer">
+                            <button class="btn-clay btn-small" type="submit">Retirer</button>
+                        </form>
+                    </div>
+                    <small class="field-error" id="erreur-photo" role="alert"></small>
+                </div>
+            </div>
+            <dl class="fiche">
+                <div><dt>Identifiant</dt><dd th:text="${utilisateur.username}">admin</dd></div>
+                <div><dt>E-mail</dt><dd th:text="${utilisateur.email}">email</dd></div>
+                <th:block th:if="${etudiant != null}">
+                    <div><dt>Filière</dt><dd th:text="${etudiant.filiere}">Filière</dd></div>
+                    <div><dt>Niveau</dt><dd th:text="${etudiant.niveau}">Niveau</dd></div>
+                    <div><dt>Téléphone</dt><dd th:text="${#strings.isEmpty(etudiant.telephone) ? 'Non renseigné' : etudiant.telephone}">Tél.</dd></div>
+                </th:block>
+                <th:block th:if="${enseignant != null}">
+                    <div><dt>Grade</dt><dd th:text="${enseignant.grade}">Grade</dd></div>
+                    <div><dt>Spécialité</dt><dd th:text="${enseignant.specialite}">Spécialité</dd></div>
+                    <div><dt>Téléphone</dt><dd th:text="${#strings.isEmpty(enseignant.telephone) ? 'Non renseigné' : enseignant.telephone}">Tél.</dd></div>
+                </th:block>
+            </dl>
+            <p class="note" th:if="${etudiant != null or enseignant != null}">Pour corriger ces informations, contactez l’administration pédagogique.</p>
+        </article>
+<dialog class="popup" id="popup-mdp" aria-labelledby="popup-mdp-titre" th:object="${form}"
+        th:attr="data-ouvrir=${#fields.hasErrors('*')}">
+    <div class="popup-tete"><h2 id="popup-mdp-titre">Changer le mot de passe</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="@{/profil/mot-de-passe}" th:object="${form}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <label>Mot de passe actuel<input type="password" th:field="*{actuel}" autocomplete="current-password"></label><small th:errors="*{actuel}"></small>
+        <label>Nouveau mot de passe (8 caractères minimum)<input type="password" th:field="*{nouveau}" autocomplete="new-password"></label><small th:errors="*{nouveau}"></small>
+        <label>Confirmation<input type="password" th:field="*{confirmation}" autocomplete="new-password"></label><small th:errors="*{confirmation}"></small>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Modifier</button>
+        </div>
+    </form>
+</dialog>
+    <script th:src="@{/js/photo.js(v=1)}"></script>
+</section>
+</body>
+</html>

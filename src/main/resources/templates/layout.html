@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title layout:title-pattern="$CONTENT_TITLE · Stages IIT">Stages IIT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script th:src="@{/js/theme.js(v=1)}"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=27)}">
+</head>
+<body th:with="barre=${@barre.charger()}">
+<div class="app">
+    <nav class="sb">
+        <a class="lg" th:href="@{/}">
+            <span class="lm" aria-hidden="true">
+                <svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"></path></svg>
+            </span>
+            <span>StageTrack<small>Gestion des stages</small></span>
+        </a>
+        <div class="sl">Gestion</div>
+        <div sec:authorize="hasRole('ADMIN')">
+            <a class="nv" th:href="@{/admin}" th:classappend="${barre.chemin == '/admin'} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+                Tableau de bord
+            </a>
+            <a class="nv" th:href="@{/admin/etudiants}" th:classappend="${#strings.startsWith(barre.chemin, '/admin/etudiants')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"></path></svg>
+                Étudiants
+            </a>
+            <a class="nv" th:href="@{/admin/enseignants}" th:classappend="${#strings.startsWith(barre.chemin, '/admin/enseignants')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"></path></svg>
+                Enseignants
+            </a>
+            <a class="nv" th:href="@{/admin/entreprises}" th:classappend="${#strings.startsWith(barre.chemin, '/admin/entreprises')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"></path></svg>
+                Entreprises
+            </a>
+            <a class="nv" th:href="@{/admin/stages}" th:classappend="${#strings.startsWith(barre.chemin, '/admin/stages')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"></path></svg>
+                Stages
+            </a>
+        </div>
+        <div sec:authorize="hasRole('ENSEIGNANT')">
+            <a class="nv" th:href="@{/enseignant}" th:classappend="${#strings.startsWith(barre.chemin, '/enseignant')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path></svg>
+                Mes étudiants
+            </a>
+        </div>
+        <div sec:authorize="hasRole('ETUDIANT')">
+            <a class="nv" th:href="@{/etudiant}" th:classappend="${#strings.startsWith(barre.chemin, '/etudiant')} ? 'on'">
+                <svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg>
+                Mon stage
+            </a>
+        </div>
+        <a class="nv" th:href="@{/reunions}" th:classappend="${barre.chemin == '/reunions'} ? 'on'">
+            <svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            Réunions
+        </a>
+        <a class="nv" th:href="@{/observations}" th:classappend="${barre.chemin == '/observations'} ? 'on'">
+            <svg class="i" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 9h8M8 13h5"></path></svg>
+            Observations
+        </a>
+        <a sec:authorize="hasRole('ADMIN')" class="nv" th:href="@{/admin/statistiques}" th:classappend="${barre.chemin == '/admin/statistiques'} ? 'on'">
+            <svg class="i" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20V9"></path></svg>
+            Statistiques
+        </a>
+        <div class="sl sep">Compte</div>
+        <a class="nv" th:href="@{/profil}" th:classappend="${barre.chemin == '/profil'} ? 'on'">
+            <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+            Profil
+        </a>
+        <form class="logout" th:action="@{/logout}" method="post">
+            <button class="nv" type="submit">
+                <svg class="i" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"></path></svg>
+                Déconnexion
+            </button>
+        </form>
+        <svg class="campus" viewBox="0 0 260 150" aria-hidden="true">
+            <path class="c-sky" d="M0 62q35-30 75-12t80-14 105 16v98H0z"></path>
+            <g class="c-wall"><path d="M30 82h200v44H30z"></path><path d="M100 70h60v56h-60z"></path><path d="M92 72l38-24 38 24z"></path><path d="M124 30h12v22h-12z"></path><path d="M121 31l9-13 9 13z"></path></g>
+            <path class="c-win" d="M40 92h7v11h-7zM56 92h7v11h-7zM72 92h7v11h-7zM181 92h7v11h-7zM197 92h7v11h-7zM213 92h7v11h-7zM40 109h7v10h-7zM56 109h7v10h-7zM72 109h7v10h-7zM181 109h7v10h-7zM197 109h7v10h-7zM213 109h7v10h-7zM107 82h5v44h-5zM148 82h5v44h-5zM123 98h14v28h-14z"></path>
+            <g class="c-tree"><circle cx="14" cy="104" r="17"></circle><circle cx="246" cy="102" r="19"></circle><path d="M0 126h260v24H0z"></path></g>
+        </svg>
+    </nav>
+    <div class="col">
+        <header class="tb">
+            <div class="sr" role="search">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+                <input id="recherche" type="search" autocomplete="off" placeholder="Rechercher un étudiant, un stage…"
+                       role="combobox" aria-label="Rechercher" aria-expanded="false" aria-controls="resultats" aria-autocomplete="list">
+                <div class="panneau resultats" id="resultats" role="listbox" aria-label="Résultats" hidden></div>
+            </div>
+            <button type="button" class="bascule" data-theme-bascule aria-label="Mode sombre">
+                <svg class="i lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
+                <svg class="i soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"></path></svg>
+            </button>
+            <details class="menu" id="menu-notifications">
+                <summary class="cloche" th:attr="aria-label=${barre.nonLues > 0 ? 'Notifications, ' + barre.nonLues + ' non lues' : 'Notifications'}">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg>
+                    <span class="pastille" th:if="${barre.nonLues > 0}" th:text="${barre.nonLues > 99 ? '99+' : barre.nonLues}">3</span>
+                </summary>
+                <div class="panneau notifs">
+                    <strong class="panneau-titre">Notifications</strong>
+                    <a class="notif" th:each="n : ${barre.notifications}" th:href="@{${n.url}}" th:classappend="${n.type + (n.lue ? '' : ' neuve')}">
+                        <b th:text="${n.titre}">Titre</b>
+                        <span th:text="${n.detail}">Détail</span>
+                        <time th:text="${n.quand}">Hier</time>
+                    </a>
+                    <p class="note rien" th:if="${#lists.isEmpty(barre.notifications)}">Aucune notification pour le moment.</p>
+                    <a class="tout" th:unless="${#lists.isEmpty(barre.notifications)}" th:href="@{/notifications}">Voir tout</a>
+                </div>
+            </details>
+            <details class="menu qui">
+                <summary class="who">
+                    <img class="av" th:if="${barre.photo != null}" th:src="@{${barre.photo}}" alt="">
+                    <span class="av" th:if="${barre.photo == null}" aria-hidden="true" th:text="${barre.initiales}">ST</span>
+                    <span class="who-nom"><span th:text="${barre.nom}">Salma Trabelsi</span><small th:text="${barre.role}">Administratrice pédagogique</small></span>
+                    <svg class="i chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                </summary>
+                <div class="panneau compte-menu">
+                    <a th:href="@{/profil}">Mon profil</a>
+                    <a th:href="@{/profil}">Changer la photo</a>
+                    <form th:action="@{/logout}" method="post"><button type="submit">Déconnexion</button></form>
+                </div>
+            </details>
+            <img class="iit" th:src="@{/img/logo-iit.png}" alt="IIT, Institut International de Technologie" width="359" height="198">
+        </header>
+        <main class="mn">
+            <div class="alert ok" th:if="${succes}" th:text="${succes}"></div>
+            <div class="alert ko" th:if="${erreur}" th:text="${erreur}"></div>
+            <div class="hd">
+                <div>
+                    <h1 layout:fragment="titre">Stages</h1>
+                    <p class="sub" layout:fragment="sousTitre"></p>
+                </div>
+                <div layout:fragment="actions"></div>
+            </div>
+            <div layout:fragment="contenu"></div>
+        </main>
+    </div>
+</div>
+<script th:src="@{/js/popup.js(v=2)}"></script>
+<script th:src="@{/js/barre.js(v=2)}"></script>
+</body>
+</html>

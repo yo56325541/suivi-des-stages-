@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Dossier de stage</title></head>
+<body>
+<h1 layout:fragment="titre" th:text="${stage.sujet}">Stage</h1>
+<div class="actions" layout:fragment="actions">
+    <button type="button" data-popup="popup-stage"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"></path></svg>Modifier</button>
+    <form th:action="@{/admin/stages/{id}/supprimer(id=${stage.id})}" method="post" data-confirmer="Supprimer ce stage et tout son suivi ?">
+        <button class="btn-clay" type="submit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"></path></svg>Supprimer</button>
+    </form>
+</div>
+<section layout:fragment="contenu">
+    <div class="stack">
+            <article class="card">
+                <p>
+                    <span class="badge" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}">Statut</span>
+                    <span th:text="${stage.progression + ' % des étapes validées'}"></span>
+                </p>
+                <div class="bar"><span th:style="'width:' + ${stage.progression} + '%'"></span></div>
+                <p th:text="${stage.etudiant.nomComplet + ' · ' + stage.etudiant.matricule + ' · ' + stage.etudiant.filiere}">Étudiant</p>
+                <p th:text="${stage.entreprise.nom + ' (' + stage.entreprise.ville + ') — tuteur ' + (stage.entreprise.nomTuteur != null ? stage.entreprise.nomTuteur : 'non précisé')}">Entreprise</p>
+                <p>Encadrant :
+                    <strong th:text="${stage.enseignant != null ? stage.enseignant.nomComplet : 'Non affecté'}">Encadrant</strong>
+                </p>
+                <p class="note" th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}">Dates</p>
+                <p th:text="${stage.description}">Description</p>
+            </article>
+            <article class="card" id="etapes">
+                <h2>Étapes</h2>
+                <ul class="timeline">
+                    <li th:each="etape : ${stage.etapes}">
+                        <strong th:text="${etape.ordre + '. ' + etape.libelle}">Étape</strong>
+                        <span class="badge" th:classappend="${etape.statut.name()}" th:text="${etape.statut.libelle}">Statut</span>
+                        <p class="note" th:text="${etape.description}">Description</p>
+                        <p class="note" th:if="${etape.commentaireValidation != null}" th:text="${etape.commentaireValidation}">Commentaire</p>
+                    </li>
+                </ul>
+            </article>
+            <article class="card" id="livrables">
+                <h2>Livrables déposés</h2>
+                <th:block th:replace="~{fragments/livrables :: liste(${stage.livrables}, 'Aucun livrable.')}"></th:block>
+            </article>
+            <article class="card" id="avancements">
+                <h2>Déclarations d'avancement</h2>
+                <ul class="timeline">
+                    <li th:each="avancement : ${stage.avancements}">
+                        <strong th:text="${avancement.pourcentage + ' %'}">0 %</strong>
+                        <span class="note" th:text="${#temporals.format(avancement.dateDeclaration, 'dd/MM/yyyy HH:mm')}">Date</span>
+                        <p th:text="${avancement.description}">Description</p>
+                    </li>
+                </ul>
+                <p class="empty" th:if="${#lists.isEmpty(stage.avancements)}">Aucune déclaration.</p>
+            </article>
+            <article class="card">
+                <h2>Observations de l'encadrant</h2>
+                <ul class="timeline">
+                    <li th:each="observation : ${stage.observations}">
+                        <strong th:text="${observation.enseignant.nomComplet}">Nom</strong>
+                        <span class="note" th:text="${#temporals.format(observation.dateCreation, 'dd/MM/yyyy HH:mm')}">Date</span>
+                        <p th:text="${observation.contenu}">Contenu</p>
+                        <p th:if="${observation.recommandation != null}" th:text="'Recommandation : ' + ${observation.recommandation}">Reco</p>
+                    </li>
+                </ul>
+                <p class="empty" th:if="${#lists.isEmpty(stage.observations)}">Aucune observation.</p>
+            </article>
+    </div>
+<dialog class="popup" id="popup-stage" th:with="modifier=${param.modifier != null}" aria-labelledby="popup-stage-titre" th:object="${form}"
+        th:attr="data-ouvrir=${modifier or #fields.hasErrors('*')}">
+    <div class="popup-tete"><h2 id="popup-stage-titre">Modifier le stage</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="@{/admin/stages/{id}(id=${stage.id})}" th:object="${form}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <div class="alert ko" th:if="${#fields.hasErrors('*') and !#fields.hasGlobalErrors()}">Modifications non enregistrées : corrigez les champs signalés.</div>
+        <input type="hidden" th:field="*{etudiantId}">
+        <div class="form-row">
+            <div><label>Entreprise
+            <select th:field="*{entrepriseId}">
+                <option value="">Choisir</option>
+                <option th:each="entreprise : ${entreprises}" th:value="${entreprise.id}" th:text="${entreprise.nom}"></option>
+            </select>
+        </label><small th:errors="*{entrepriseId}"></small></div>
+            <div><label>Enseignant encadrant
+            <select th:field="*{enseignantId}">
+                <option value="">Non affecté</option>
+                <option th:each="enseignant : ${enseignants}" th:value="${enseignant.id}" th:text="${enseignant.nomComplet}"></option>
+            </select>
+        </label><small th:errors="*{enseignantId}"></small></div>
+        </div>
+        <label>Sujet<input th:field="*{sujet}"></label><small th:errors="*{sujet}"></small>
+        <label>Description<textarea th:field="*{description}"></textarea></label><small th:errors="*{description}"></small>
+        <div class="form-row">
+            <div><label>Début<input type="date" th:field="*{dateDebut}"></label><small th:errors="*{dateDebut}"></small></div>
+            <div><label>Fin<input type="date" th:field="*{dateFin}"></label><small th:errors="*{dateFin}"></small></div>
+        </div>
+        <label>Statut
+            <select th:field="*{statut}">
+                <option th:each="statut : ${statuts}" th:value="${statut}" th:text="${statut.libelle}"></option>
+            </select>
+        </label><small th:errors="*{statut}"></small>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+</section>
+</body>
+</html>

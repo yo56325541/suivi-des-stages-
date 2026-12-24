@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Mes étudiants</title></head>
+<body>
+<h1 layout:fragment="titre">Mes étudiants</h1>
+<p class="sub" layout:fragment="sousTitre">Suivez l’avancement et validez les étapes.</p>
+<section layout:fragment="contenu">
+    <p class="note" th:text="${enseignant.grade + ' · ' + enseignant.specialite}">Spécialité</p>
+    <div class="grid stats">
+        <article class="card" th:each="stage : ${stages}">
+            <span class="badge" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}">Statut</span>
+            <h2 th:text="${stage.etudiant.nomComplet}">Étudiant</h2>
+            <p th:text="${stage.sujet}">Sujet</p>
+            <p class="note" th:text="${stage.entreprise.nom + ' · ' + stage.entreprise.ville}">Entreprise</p>
+            <div class="bar"><span th:style="'width:' + ${stage.progression} + '%'"></span></div>
+            <p class="note" th:text="${stage.progression + ' % des étapes validées'}"></p>
+            <p><a class="btn btn-small" th:href="@{/enseignant/stages/{id}(id=${stage.id})}">Ouvrir le suivi</a></p>
+        </article>
+    </div>
+    <p class="empty" th:if="${#lists.isEmpty(stages)}">Aucun étudiant ne vous est encore affecté.</p>
+</section>
+</body>
+</html>

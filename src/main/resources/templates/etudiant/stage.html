@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Mon stage</title></head>
+<body>
+<h1 layout:fragment="titre">Mon stage</h1>
+<p class="sub" layout:fragment="sousTitre" th:if="${stage != null}"
+   th:text="${stage.entreprise.nom + ' · Encadrant : ' + (stage.enseignant != null ? stage.enseignant.nomComplet : 'non affecté')}"></p>
+<div class="actions" layout:fragment="actions">
+    <button type="button" data-popup="popup-avancement" th:if="${stage != null}" th:disabled="${!stage.modifiableParEtudiant}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Déclarer l'avancement</button>
+    <button type="button" class="btn-ghost" data-popup="popup-livrable" th:if="${stage != null}" th:disabled="${!stage.modifiableParEtudiant}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Déposer un livrable</button>
+</div>
+<section layout:fragment="contenu">
+    <article class="card" th:if="${stage == null}">
+        <h2>Aucun stage pour le moment</h2>
+        <p>L'administration pédagogique n'a pas encore ouvert votre dossier de stage.</p>
+    </article>
+    <div class="grid cards-2" th:if="${stage != null}">
+        <div class="stack">
+            <article class="card hero">
+                <span class="badge" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}">Statut</span>
+                <h2 th:text="${stage.sujet}">Sujet</h2>
+                <p th:text="${stage.description}"></p>
+                <p>Entreprise : <strong th:text="${stage.entreprise.nom}"></strong>
+                    <span th:text="${'· ' + stage.entreprise.ville}"></span></p>
+                <p>Tuteur : <span th:text="${stage.entreprise.nomTuteur != null ? stage.entreprise.nomTuteur : 'non précisé'}"></span></p>
+                <p>Encadrant : <strong th:text="${stage.enseignant != null ? stage.enseignant.nomComplet : 'Non affecté'}"></strong></p>
+                <p class="note" th:text="${#temporals.format(stage.dateDebut, 'dd/MM/yyyy') + ' → ' + #temporals.format(stage.dateFin, 'dd/MM/yyyy')}"></p>
+                <div class="bar"><span th:style="'width:' + ${stage.progression} + '%'"></span></div>
+            </article>
+            <article class="card" id="etapes">
+                <h2>Ma progression</h2>
+                <div class="prog">
+                    <div class="jauge" role="img" th:aria-label="|${stage.progression} % des étapes validées|">
+                        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"></circle><circle class="val" cx="60" cy="60" r="52" pathLength="100" th:if="${stage.progression > 0}" th:attr="stroke-dasharray=|${stage.progression} 100|"></circle></svg>
+                        <b th:text="|${stage.progression}%|">0%</b>
+                    </div>
+                    <ul class="etats">
+                        <li th:each="etape : ${stage.etapes}"
+                            th:classappend="${etape.statut.name() == 'VALIDEE'} ? 'fait' : (${etape.statut.name() == 'EN_COURS' or etape.statut.name() == 'SOUMISE'} ? 'actif' : '')">
+                            <span class="rond"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"></path></svg></span>
+                            <span th:text="${etape.libelle}">Cadrage</span>
+                            <b class="bd" th:classappend="${etape.statut.name()}" th:text="${etape.statut.libelle}">Statut</b>
+                        </li>
+                    </ul>
+                </div>
+            </article>
+            <article class="card">
+                <div class="ch"><h2>Dernière observation</h2><a th:href="@{/observations}">Voir tout →</a></div>
+                <th:block th:if="${derniereObservation != null}" th:with="o=${derniereObservation}">
+                    <strong th:text="${o.auteur ?: 'Encadrant'}">Encadrant</strong>
+                    <span class="chip" th:if="${o.etape}" th:text="${o.etape}">Étape</span>
+                    <p th:text="${o.contenu}">Observation</p>
+                    <p th:if="${o.recommandation}" th:text="|Recommandation : ${o.recommandation}|">Recommandation</p>
+                    <small class="ligne2" th:if="${o.date}" th:text="${#temporals.format(o.date, o.heure ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy')}">Date</small>
+                </th:block>
+                <p class="empty" th:if="${derniereObservation == null}">Pas encore d'observation.</p>
+            </article>
+        </div>
+        <div class="stack">
+            <article class="card">
+                <h2>Mon avancement</h2>
+                <p class="note" th:unless="${stage.modifiableParEtudiant}">Les dépôts sont ouverts uniquement pendant un stage en cours.</p>
+                <ul class="timeline">
+                    <li th:each="avancement : ${stage.avancements}">
+                        <strong th:text="${avancement.pourcentage + ' %'}"></strong>
+                        <p th:text="${avancement.description}"></p>
+                    </li>
+                </ul>
+                <p class="empty" th:if="${#lists.isEmpty(stage.avancements)}">Aucune déclaration pour le moment.</p>
+            </article>
+            <article class="card">
+                <h2>Mes livrables</h2>
+                <th:block th:replace="~{fragments/livrables :: liste(${stage.livrables}, 'Aucun livrable déposé.')}"></th:block>
+            </article>
+        </div>
+    </div>
+    <th:block th:if="${stage != null}">
+<dialog class="popup" id="popup-avancement" aria-labelledby="popup-avancement-titre" th:object="${avancementForm}"
+        th:attr="data-ouvrir=${#fields.hasErrors('*')}">
+    <div class="popup-tete"><h2 id="popup-avancement-titre">Déclarer l’avancement</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="@{/etudiant/avancements}" th:object="${avancementForm}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <label>Pourcentage global<input type="number" th:field="*{pourcentage}" min="0" max="100"></label><small th:errors="*{pourcentage}"></small>
+        <label>Ce qui a été réalisé<textarea th:field="*{description}"></textarea></label><small th:errors="*{description}"></small>
+        <label>Étape concernée
+            <select th:field="*{etapeId}">
+                <option value="">Aucune</option>
+                <option th:each="etape : ${stage.etapes}" th:value="${etape.id}" th:text="${etape.libelle}"></option>
+            </select>
+        </label><small th:errors="*{etapeId}"></small>
+        <label class="check"><input type="checkbox" th:field="*{soumettre}"> Soumettre cette étape à validation</label>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Déclarer</button>
+        </div>
+    </form>
+</dialog>
+<dialog class="popup" id="popup-livrable" aria-labelledby="popup-livrable-titre" th:object="${livrableForm}"
+        th:attr="data-ouvrir=${#fields.hasErrors('*')}">
+    <div class="popup-tete"><h2 id="popup-livrable-titre">Déposer un livrable</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="@{/etudiant/livrables}" th:object="${livrableForm}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <label>Titre<input th:field="*{titre}"></label><small th:errors="*{titre}"></small>
+        <label>Lien<input type="url" th:field="*{lien}" placeholder="https://..."></label><small th:errors="*{lien}"></small>
+        <label>Description<textarea th:field="*{description}"></textarea></label><small th:errors="*{description}"></small>
+        <label>Étape concernée
+            <select th:field="*{etapeId}">
+                <option value="">Aucune</option>
+                <option th:each="etape : ${stage.etapes}" th:value="${etape.id}" th:text="${etape.libelle}"></option>
+            </select>
+        </label><small th:errors="*{etapeId}"></small>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Déposer</button>
+        </div>
+    </form>
+</dialog>
+    </th:block>
+</section>
+</body>
+</html>
