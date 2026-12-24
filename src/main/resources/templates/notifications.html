@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Notifications</title></head>
+<body>
+<h1 layout:fragment="titre">Notifications</h1>
+<p class="sub" layout:fragment="sousTitre">Les 50 plus récentes</p>
+<section layout:fragment="contenu">
+    <article class="card">
+        <a class="notif" th:each="n : ${liste}" th:href="@{${n.url}}" th:classappend="${n.type + (n.lue ? '' : ' neuve')}">
+            <b th:text="${n.titre}">Titre</b>
+            <span th:text="${n.detail}">Détail</span>
+            <time th:text="${n.quand}">Hier</time>
+        </a>
+        <p class="empty" th:if="${#lists.isEmpty(liste)}">Aucune notification pour le moment.</p>
+    </article>
+</section>
+</body>
+</html>

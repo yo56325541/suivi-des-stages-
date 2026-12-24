@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="liste(livrables, vide)">
+    <ul class="timeline">
+        <li th:each="livrable : ${livrables}">
+            <strong th:text="${livrable.titre}">Titre</strong>
+            <a class="lien-livrable" th:href="${livrable.lien}" target="_blank" rel="noopener noreferrer" th:text="${livrable.lien}">https://…</a>
+            <p class="note" th:if="${livrable.description}" th:text="${livrable.description}"></p>
+            <small class="ligne2" th:text="|Déposé le ${#temporals.format(livrable.dateDepot, 'dd/MM/yyyy HH:mm')}${livrable.etape != null ? ' · Étape : ' + livrable.etape.libelle : ''}|">Déposé le</small>
+        </li>
+    </ul>
+    <p class="empty" th:if="${#lists.isEmpty(livrables)}" th:text="${vide}">Aucun livrable.</p>
+</th:block>
+</body>
+</html>

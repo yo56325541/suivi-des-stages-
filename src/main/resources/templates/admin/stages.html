@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Stages</title></head>
+<body>
+<h1 layout:fragment="titre">Stages et affectations</h1>
+<div layout:fragment="actions"><button type="button" data-popup="popup-stage"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ouvrir un stage</button></div>
+<section layout:fragment="contenu">
+        <article class="card">
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Étudiant</th><th>Sujet</th><th>Entreprise</th><th>Encadrant</th><th>Statut</th><th class="fin">Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:each="stage : ${stages}">
+                        <td>
+                            <div class="pn">
+                                <span class="av" aria-hidden="true" th:text="${#strings.toUpperCase(#strings.substring(stage.etudiant.prenom,0,1) + #strings.substring(stage.etudiant.nom,0,1))}">AB</span>
+                                <div><a th:href="@{/admin/stages/{id}(id=${stage.id})}" th:text="${stage.etudiant.nomComplet}">Nom</a></div>
+                            </div>
+                        </td>
+                        <td th:text="${stage.sujet}">Sujet</td>
+                        <td th:text="${stage.entreprise.nom}">Entreprise</td>
+                        <td><span th:if="${stage.enseignant != null}" th:text="${stage.enseignant.nomComplet}">Encadrant</span><span class="vide" th:if="${stage.enseignant == null}">Non affecté</span></td>
+                        <td><span class="badge" th:classappend="${stage.statut.name()}" th:text="${stage.statut.libelle}">Statut</span></td>
+                        <td class="actions"><a class="btn btn-ghost btn-icone" title="Modifier" th:attr="aria-label=|Modifier le stage de ${stage.etudiant.nomComplet}|" th:href="@{/admin/stages/{id}(id=${stage.id},modifier=oui)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"></path></svg></a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="empty" th:if="${#lists.isEmpty(stages)}">Aucun stage enregistré.</p>
+        </article>
+<dialog class="popup" id="popup-stage" aria-labelledby="popup-stage-titre" th:object="${form}"
+        th:attr="data-ouvrir=${#fields.hasErrors('*')}">
+    <div class="popup-tete"><h2 id="popup-stage-titre">Ouvrir un stage</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <th:block th:if="${#lists.isEmpty(etudiants) and !#fields.hasErrors('*')}">
+        <p class="popup-texte">Tous les étudiants ont déjà un stage, et chaque étudiant ne peut en avoir qu’un. Ajoutez d’abord un étudiant, puis revenez ouvrir son stage.</p>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <a class="btn" th:href="@{/admin/etudiants(nouveau=oui)}">Ajouter un étudiant</a>
+        </div>
+    </th:block>
+    <form th:unless="${#lists.isEmpty(etudiants) and !#fields.hasErrors('*')}" th:action="@{/admin/stages}" th:object="${form}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <label>Étudiant
+            <select th:field="*{etudiantId}">
+                <option value="">Choisir</option>
+                <option th:each="etudiant : ${etudiants}" th:value="${etudiant.id}" th:text="${etudiant.matricule + ' · ' + etudiant.nomComplet}"></option>
+            </select>
+        </label><small th:errors="*{etudiantId}"></small>
+        <div class="form-row">
+            <div><label>Entreprise
+            <select th:field="*{entrepriseId}">
+                <option value="">Choisir</option>
+                <option th:each="entreprise : ${entreprises}" th:value="${entreprise.id}" th:text="${entreprise.nom}"></option>
+            </select>
+        </label><small th:errors="*{entrepriseId}"></small></div>
+            <div><label>Enseignant encadrant
+            <select th:field="*{enseignantId}">
+                <option value="">Affecter plus tard</option>
+                <option th:each="enseignant : ${enseignants}" th:value="${enseignant.id}" th:text="${enseignant.nomComplet}"></option>
+            </select>
+        </label><small th:errors="*{enseignantId}"></small></div>
+        </div>
+        <label>Sujet<input th:field="*{sujet}"></label><small th:errors="*{sujet}"></small>
+        <label>Description<textarea th:field="*{description}"></textarea></label><small th:errors="*{description}"></small>
+        <div class="form-row">
+            <div><label>Début<input type="date" th:field="*{dateDebut}"></label><small th:errors="*{dateDebut}"></small></div>
+            <div><label>Fin<input type="date" th:field="*{dateFin}"></label><small th:errors="*{dateFin}"></small></div>
+        </div>
+        <label>Statut
+            <select th:field="*{statut}">
+                <option value="">Automatique</option>
+                <option th:each="statut : ${statuts}" th:value="${statut}" th:text="${statut.libelle}"></option>
+            </select>
+        </label><small th:errors="*{statut}"></small>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Créer le stage</button>
+        </div>
+    </form>
+</dialog>
+</section>
+</body>
+</html>

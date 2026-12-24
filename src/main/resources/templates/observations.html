@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head><title>Observations</title></head>
+<body>
+<h1 layout:fragment="titre">Observations</h1>
+<p class="sub" layout:fragment="sousTitre">Observations et commentaires de validation, du plus récent au plus ancien</p>
+<section layout:fragment="contenu" class="stack">
+    <p class="conseil" style="margin:0" sec:authorize="hasRole('ENSEIGNANT')">Pour ajouter une observation, ouvrez le suivi d’un étudiant depuis <a th:href="@{/enseignant}">Mes étudiants</a>.</p>
+    <article class="card">
+        <div class="table-wrap" th:unless="${#lists.isEmpty(observations)}">
+            <table>
+                <thead><tr><th>Date</th><th>Étape</th><th>Observation</th><th>Recommandation</th><th th:if="${baseDossier != ''}">Étudiant</th><th>Encadrant</th></tr></thead>
+                <tbody>
+                <tr th:each="o : ${observations}">
+                    <td class="date"><b th:text="${o.date != null ? #temporals.format(o.date, 'dd/MM/yyyy') : '—'}">Date</b><small class="ligne2" th:if="${o.heure}" th:text="${#temporals.format(o.date, 'HH:mm')}">Heure</small></td>
+                    <td><span class="chip" th:if="${o.etape}" th:text="${o.etape}">Étape</span><span th:unless="${o.etape}">—</span></td>
+                    <td th:text="${o.contenu}">Observation</td>
+                    <td th:text="${o.recommandation ?: '—'}">Recommandation</td>
+                    <td th:if="${baseDossier != ''}"><a th:href="@{${baseDossier + o.stageId}}" th:text="${o.etudiant}">Étudiant</a></td>
+                    <td th:text="${o.auteur ?: '—'}">Encadrant</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="empty" th:if="${#lists.isEmpty(observations)}">Aucune observation pour le moment.</p>
+    </article>
+</section>
+</body>
+</html>

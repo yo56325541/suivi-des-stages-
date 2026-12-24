@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · Stages IIT</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script th:src="@{/js/theme.js(v=1)}"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css(v=27)}">
+</head>
+<body>
+<div class="login-split">
+    <section class="login-side">
+        <div class="lg">
+            <span class="lm" aria-hidden="true">
+                <svg class="i" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"></path><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"></path></svg>
+            </span>
+            <span>StageTrack<small>Gestion des stages</small></span>
+        </div>
+        <div class="login-copy">
+            <h1>Le suivi des stages, clair pour tous.</h1>
+            <ul class="login-points">
+                <li>
+                    <span class="lp-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20V9"></path></svg></span>
+                    <div><b>Avancement par étapes</b><span>Du cadrage à la soutenance, chaque étape est validée par l’encadrant.</span></div>
+                </li>
+                <li>
+                    <span class="lp-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></span>
+                    <div><b>Réunions et observations</b><span>Les échanges et les comptes rendus restent dans le dossier du stage.</span></div>
+                </li>
+                <li>
+                    <span class="lp-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"></path></svg></span>
+                    <div><b>Livrables au même endroit</b><span>L’étudiant dépose ses liens, l’encadrant est prévenu aussitôt.</span></div>
+                </li>
+            </ul>
+        </div>
+        <svg class="login-campus" viewBox="0 0 800 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path class="lc-1" d="M0 130q90-70 210-30t230-40 200 20 160-20v240H0z"></path>
+            <path class="lc-2" d="M0 185q130-60 270-20t260-20 270 10v145H0z"></path>
+            <g class="lc-mur"><path d="M130 160h540v100H130z"></path><path d="M320 130h160v130H320z"></path><path d="M300 134l100-58 100 58z"></path><path d="M380 42h40v52h-40z"></path><path d="M372 44l28-36 28 36z"></path></g>
+            <path class="lc-toit" d="M120 152h200v10H120zM480 152h200v10H480zM300 132h200v9H300z"></path>
+            <path class="lc-fen" d="M152 176h18v26h-18zM185 176h18v26h-18zM218 176h18v26h-18zM251 176h18v26h-18zM284 176h18v26h-18zM152 216h18v26h-18zM185 216h18v26h-18zM218 216h18v26h-18zM251 216h18v26h-18zM284 216h18v26h-18zM498 176h18v26h-18zM531 176h18v26h-18zM564 176h18v26h-18zM597 176h18v26h-18zM630 176h18v26h-18zM498 216h18v26h-18zM531 216h18v26h-18zM564 216h18v26h-18zM597 216h18v26h-18zM630 216h18v26h-18zM342 154h12v106h-12zM446 154h12v106h-12zM380 196h40v64h-40z"></path>
+            <circle class="lc-fen" cx="400" cy="108" r="12"></circle><circle class="lc-fen" cx="400" cy="62" r="8"></circle>
+            <g class="lc-arbre"><circle cx="60" cy="205" r="44"></circle><circle cx="108" cy="226" r="28"></circle><circle cx="742" cy="205" r="46"></circle><circle cx="694" cy="228" r="27"></circle><path d="M0 256h800v44H0z"></path></g>
+            <path class="lc-allee" d="M382 260h36l50 40H332z"></path>
+        </svg>
+    </section>
+    <section class="login-panel">
+            <button type="button" class="bascule" data-theme-bascule aria-label="Mode sombre">
+                <svg class="i lune" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path></svg>
+                <svg class="i soleil" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"></path></svg>
+            </button>
+        <form class="login-form" th:action="@{/login}" method="post">
+            <img class="login-logo" th:src="@{/img/logo-iit.png}" alt="IIT, Institut International de Technologie" width="359" height="198">
+            <div>
+                <h1>Bon retour</h1>
+                <p class="sub">Connectez-vous à votre espace.</p>
+            </div>
+            <div class="alert ko" role="alert" th:if="${param.error}">Identifiant ou mot de passe incorrect.</div>
+            <div class="alert ok" role="status" th:if="${param.logout}">Vous êtes déconnecté.</div>
+            <label>Identifiant
+                <input name="username" autocomplete="username" placeholder="Matricule ou admin" required autofocus>
+            </label>
+            <label>Mot de passe
+                <input name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+            </label>
+            <button class="btn" type="submit">Se connecter
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"></path></svg>
+            </button>
+            <div class="comptes">
+                <p>Comptes de démonstration : cliquez pour remplir</p>
+                <button type="button" class="compte-demo" data-identifiant="admin" data-mot-de-passe="admin123">
+                    <b>Administrateur</b><code>admin</code><code>admin123</code>
+                </button>
+                <button type="button" class="compte-demo" data-identifiant="ENS001" data-mot-de-passe="ens123">
+                    <b>Enseignant</b><code>ENS001</code><code>ens123</code>
+                </button>
+                <button type="button" class="compte-demo" data-identifiant="ETU2026001" data-mot-de-passe="etu123">
+                    <b>Étudiant</b><code>ETU2026001</code><code>etu123</code>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+<script>
+    document.querySelectorAll(".compte-demo").forEach((bouton) => bouton.addEventListener("click", () => {
+        const formulaire = bouton.closest("form");
+        formulaire.username.value = bouton.dataset.identifiant;
+        formulaire.password.value = bouton.dataset.motDePasse;
+        formulaire.querySelector('[type="submit"]').focus();
+    }));
+</script>
+</body>
+</html>

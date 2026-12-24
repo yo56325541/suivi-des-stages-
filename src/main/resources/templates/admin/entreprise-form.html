@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><title>Entreprise</title></head>
+<body>
+<dialog class="popup" id="popup-fiche" aria-labelledby="popup-fiche-titre" th:fragment="popup" th:object="${form}"
+        th:attr="data-ouvrir=${identifiant != null or #fields.hasErrors('*')},data-retour=${identifiant != null ? '/admin/entreprises' : null}">
+    <div class="popup-tete"><h2 id="popup-fiche-titre" th:text="${identifiant == null ? 'Nouvelle entreprise' : 'Modifier l’entreprise'}">Entreprise</h2><button type="button" class="popup-fermer" data-fermer aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+    <form th:action="${identifiant == null} ? @{/admin/entreprises} : @{/admin/entreprises/{id}(id=${identifiant})}" th:object="${form}" method="post">
+        <div class="alert ko" th:if="${#fields.hasGlobalErrors()}">
+            <p th:each="err : ${#fields.globalErrors()}" th:text="${err}"></p>
+        </div>
+        <div class="form-row">
+            <div><label>Nom<input th:field="*{nom}"></label><small th:errors="*{nom}"></small></div>
+            <div><label>Secteur<input th:field="*{secteur}"></label><small th:errors="*{secteur}"></small></div>
+        </div>
+        <div class="form-row">
+            <div><label>Adresse<input th:field="*{adresse}"></label><small th:errors="*{adresse}"></small></div>
+            <div><label>Ville<input th:field="*{ville}"></label><small th:errors="*{ville}"></small></div>
+        </div>
+        <div class="form-row">
+            <div><label>E-mail<input th:field="*{email}"></label><small th:errors="*{email}"></small></div>
+            <div><label>Téléphone<input th:field="*{telephone}"></label><small th:errors="*{telephone}"></small></div>
+        </div>
+        <label>Tuteur en entreprise<input th:field="*{nomTuteur}"></label><small th:errors="*{nomTuteur}"></small>
+        <div class="popup-actions">
+            <button type="button" class="btn-ghost" data-fermer>Annuler</button>
+            <button type="submit">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>
